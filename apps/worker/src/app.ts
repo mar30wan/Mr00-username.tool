@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 
 import { env } from "./config/env.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
+import { registerResultRoutes } from "./routes/results.js";
 
 export async function createApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -42,6 +43,7 @@ export async function createApp(): Promise<FastifyInstance> {
   });
 
   await registerSessionRoutes(app);
+  await registerResultRoutes(app);
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({
