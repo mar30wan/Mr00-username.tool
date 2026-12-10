@@ -1,6 +1,8 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+
 import { env } from "./config/env.js";
+import { registerSessionRoutes } from "./routes/sessions.js";
 
 export async function createApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -38,6 +40,8 @@ export async function createApp(): Promise<FastifyInstance> {
       timestamp: new Date().toISOString()
     });
   });
+
+  await registerSessionRoutes(app);
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({
