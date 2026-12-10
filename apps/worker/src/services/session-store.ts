@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { StartSessionInput } from "../schemas/session.js";
+import { env } from "../config/env.js";
 
 export type SessionStatus =
   | "RUNNING"
@@ -20,14 +21,22 @@ export interface WorkerSession {
 
 const sessions = new Map<string, WorkerSession>();
 
+function countActiveSessions(): number {
+  let count = 0;
+
+  for (const session of sessions.values()) {
+    if (session.status === "RUNNING") {
+      count += 1;
+    }
+  }
+
+  return count;
+}
+
 export function createSession(
   input: StartSessionInput
 ): WorkerSession {
-  const activeSessions = [...sessions.values()].filter(
-    (session) => session.status === "RUNNING"
-  ).length;
-
-  if (activeSessions >= 5) {
+  if (countActiveSessions() >= env.MAX_ACTIVE_SESSIONS) {
     throw new Error("MAX_ACTIVE_SESSIONS_REACHED");
   }
 
