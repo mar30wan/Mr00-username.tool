@@ -4,7 +4,7 @@ import {
 } from "./index.js";
 
 import { generateUsername } from "./username-generator.js";
-import { isValidUsernameForType } from "./username-rules.js";
+import { validateUsername } from "./username-rules.js";
 
 export interface GeneratedCandidate {
   username: string;
@@ -23,7 +23,7 @@ export function generateCandidate(): GeneratedCandidate {
     const type = pickRandomType();
     const username = generateUsername(type);
 
-    if (!isValidUsernameForType(username, type)) {
+    if (!validateUsername(username, type).valid) {
       continue;
     }
 
@@ -52,7 +52,6 @@ export function generateCandidates(
 
 function pickRandomType(): UsernameType {
   const index = secureRandomInt(USERNAME_TYPES.length);
-
   return USERNAME_TYPES[index]!;
 }
 
@@ -69,7 +68,6 @@ function secureRandomInt(max: number): number {
 
   const range = 256;
   const limit = range - (range % max);
-
   const bytes = new Uint8Array(1);
 
   do {
