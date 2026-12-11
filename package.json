@@ -2,7 +2,7 @@
   "name": "mr00-username-tool",
   "version": "1.0.0",
   "private": true,
-  "description": "Professional Discord Username Generator and Availability Checker",
+  "description": "Discord Username Generator and Availability Checker",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -15,12 +15,14 @@
     "dev": "npm run dev:web",
     "dev:web": "npm run dev --workspace=@mr00-username/web",
     "dev:worker": "npm run dev --workspace=@mr00-username/worker",
-    "build": "npm run build:web && npm run build:worker",
+    "build": "npm run build:shared && npm run build:web && npm run build:worker",
+    "build:shared": "npm run build --workspace=@mr00-username/shared",
     "build:web": "npm run build --workspace=@mr00-username/web",
     "build:worker": "npm run build --workspace=@mr00-username/worker",
     "start:web": "npm run start --workspace=@mr00-username/web",
     "start:worker": "npm run start --workspace=@mr00-username/worker",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "check": "npm run typecheck && npm run build"
   }
 }
