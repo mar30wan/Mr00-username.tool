@@ -31,11 +31,11 @@ function validateDiscordFormat(username: string): string[] {
   const errors: string[] = [];
 
   if (username.length < DISCORD_USERNAME_RULES.minLength) {
-    errors.push("Username is shorter than Discord's minimum length.");
+    errors.push("Username is shorter than the minimum length.");
   }
 
   if (username.length > DISCORD_USERNAME_RULES.maxLength) {
-    errors.push("Username exceeds Discord's maximum length.");
+    errors.push("Username exceeds the maximum length.");
   }
 
   if (!DISCORD_USERNAME_RULES.allowedCharacters.test(username)) {
@@ -43,7 +43,7 @@ function validateDiscordFormat(username: string): string[] {
   }
 
   if (username !== username.toLowerCase()) {
-    errors.push("Discord usernames must be lowercase.");
+    errors.push("Username must be lowercase.");
   }
 
   if (username.startsWith(".") || username.endsWith(".")) {
@@ -57,98 +57,62 @@ function validateDiscordFormat(username: string): string[] {
   return errors;
 }
 
-function validateBinary(username: string): string[] {
-  if (
-    username.length !== 2 ||
-    !ALPHANUMERIC_REGEX.test(username)
-  ) {
-    return ["Binary username must contain exactly two letters or numbers."];
-  }
-
-  return [];
-}
-
-function validateSemiBinary(username: string): string[] {
-  const errors: string[] = [];
+function validatePattern(
+  username: string,
+  type: UsernameType
+): string[] {
   const separatorCount = [...username].filter(
     character => character === "_" || character === "."
   ).length;
 
   const alphanumeric = username.replace(/[_.]/g, "");
 
-  if (alphanumeric.length !== 2 || !ALPHANUMERIC_REGEX.test(alphanumeric)) {
-    errors.push("Semi-binary username must contain exactly two letters or numbers.");
+  switch (type) {
+    case "binary":
+      return username.length === 2 && ALPHANUMERIC_REGEX.test(username)
+        ? []
+        : ["Must contain exactly two letters or numbers."];
+
+    case "semi_binary":
+      return alphanumeric.length === 2 &&
+        separatorCount === 1 &&
+        ALPHANUMERIC_REGEX.test(alphanumeric)
+        ? []
+        : ["Must contain two letters or numbers and one separator."];
+
+    case "triple":
+      return username.length === 3 && ALPHANUMERIC_REGEX.test(username)
+        ? []
+        : ["Must contain exactly three letters or numbers."];
+
+    case "semi_triple":
+      return alphanumeric.length === 3 &&
+        separatorCount === 1 &&
+        ALPHANUMERIC_REGEX.test(alphanumeric)
+        ? []
+        : ["Must contain three letters or numbers and one separator."];
+
+    case "quadruple":
+      return username.length === 4 && ALPHANUMERIC_REGEX.test(username)
+        ? []
+        : ["Must contain exactly four letters or numbers."];
+
+    case "repeated_quadruple": {
+      if (username.length !== 4 || !ALPHANUMERIC_REGEX.test(username)) {
+        return ["Must contain exactly four letters or numbers."];
+      }
+
+      const occurrences = countCharacterOccurrences(username);
+      const repeated = [...occurrences.values()].some(count => count >= 2);
+
+      return repeated
+        ? []
+        : ["Must contain at least one repeated character."];
+    }
+
+    default:
+      return ["Unknown username type."];
   }
-
-  if (separatorCount !== 1) {
-    errors.push("Semi-binary username must contain exactly one separator.");
-  }
-
-  return errors;
-}
-
-function validateTriple(username: string): string[] {
-  if (
-    username.length !== 3 ||
-    !ALPHANUMERIC_REGEX.test(username)
-  ) {
-    return ["Triple username must contain exactly three letters or numbers."];
-  }
-
-  return [];
-}
-
-function validateSemiTriple(username: string): string[] {
-  const errors: string[] = [];
-  const separatorCount = [...username].filter(
-    character => character === "_" || character === "."
-  ).length;
-
-  const alphanumeric = username.replace(/[_.]/g, "");
-
-  if (alphanumeric.length !== 3 || !ALPHANUMERIC_REGEX.test(alphanumeric)) {
-    errors.push("Semi-triple username must contain exactly three letters or numbers.");
-  }
-
-  if (separatorCount !== 1) {
-    errors.push("Semi-triple username must contain exactly one separator.");
-  }
-
-  return errors;
-}
-
-function validateQuadruple(username: string): string[] {
-  if (
-    username.length !== 4 ||
-    !ALPHANUMERIC_REGEX.test(username)
-  ) {
-    return ["Quadruple username must contain exactly four letters or numbers."];
-  }
-
-  return [];
-}
-
-function validateRepeatedQuadruple(username: string): string[] {
-  const errors: string[] = [];
-
-  if (
-    username.length !== 4 ||
-    !ALPHANUMERIC_REGEX.test(username)
-  ) {
-    return ["Repeated quadruple must contain exactly four letters or numbers."];
-  }
-
-  const occurrences = countCharacterOccurrences(username);
-
-  const hasRepeatedCharacter = [...occurrences.values()].some(
-    count => count >= 2
-  );
-
-  if (!hasRepeatedCharacter) {
-    errors.push("Repeated quadruple must contain at least one repeated character.");
-  }
-
-  return errors;
 }
 
 export function validateUsername(
@@ -160,34 +124,7 @@ export function validateUsername(
   const errors = validateDiscordFormat(normalized);
 
   if (errors.length === 0) {
-    switch (type) {
-      case "binary":
-        errors.push(...validateBinary(normalized));
-        break;
-
-      case "semi_binary":
-        errors.push(...validateSemiBinary(normalized));
-        break;
-
-      case "triple":
-        errors.push(...validateTriple(normalized));
-        break;
-
-      case "semi_triple":
-        errors.push(...validateSemiTriple(normalized));
-        break;
-
-      case "quadruple":
-        errors.push(...validateQuadruple(normalized));
-        break;
-
-      case "repeated_quadruple":
-        errors.push(...validateRepeatedQuadruple(normalized));
-        break;
-
-      default:
-        errors.push("Unknown username type.");
-    }
+    errors.push(...validatePattern(normalized, type));
   }
 
   return {
@@ -201,5 +138,15 @@ export function validateUsername(
 export function isValidDiscordUsernameFormat(
   username: string
 ): boolean {
-  return validateDiscordFormat(username).length === 0;
+  return (
+    username === username.toLowerCase() &&
+    validateDiscordFormat(username).length === 0
+  );
+}
+
+export function isValidUsernameForType(
+  username: string,
+  type: UsernameType
+): boolean {
+  return validateUsername(username, type).valid;
 }
