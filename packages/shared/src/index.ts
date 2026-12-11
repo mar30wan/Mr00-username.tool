@@ -117,10 +117,16 @@ export type {
 } from "./candidate-generator.js";
 
 export {
-  generateUsername
+  generateUsername,
+  generateRandomUsername,
+  generateUsernameBatch
 } from "./username-generator.js";
 
 export {
-  isValidUsername,
-  isValidUsernameForType
+  validateUsername,
+  isValidDiscordUsernameFormat
+} from "./username-rules.js";
+
+export type {
+  UsernameValidation
 } from "./username-rules.js";
