@@ -18,14 +18,8 @@ export const USERNAME_TYPE_LABELS: Record<UsernameType, string> = {
   repeated_quadruple: "رباعي مكرر"
 };
 
-export type CheckStatus =
-  | "AVAILABLE"
-  | "TAKEN"
-  | "UNKNOWN";
-
-export type CheckSource =
-  | "discord"
-  | "none";
+export type CheckStatus = "AVAILABLE" | "TAKEN" | "UNKNOWN";
+export type CheckSource = "discord" | "none";
 
 export interface UsernameCandidate {
   username: string;
@@ -105,7 +99,6 @@ export const DEFAULT_CHECKER_SETTINGS: CheckerSettings = {
 
 export const MAX_USERNAME_LENGTH = 32;
 export const MIN_USERNAME_LENGTH = 2;
-
 export const USERNAME_SEPARATOR = ["_", "."] as const;
 
 export const CHECK_RESULT_STATUSES: CheckStatus[] = [
@@ -113,3 +106,21 @@ export const CHECK_RESULT_STATUSES: CheckStatus[] = [
   "TAKEN",
   "UNKNOWN"
 ];
+
+export {
+  generateCandidate,
+  generateCandidates
+} from "./candidate-generator.js";
+
+export type {
+  GeneratedCandidate
+} from "./candidate-generator.js";
+
+export {
+  generateUsername
+} from "./username-generator.js";
+
+export {
+  isValidUsername,
+  isValidUsernameForType
+} from "./username-rules.js";
