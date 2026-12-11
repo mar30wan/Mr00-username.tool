@@ -3,7 +3,6 @@ import { validateUsername } from "./username-rules.js";
 
 const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const SEPARATORS = ["_", "."] as const;
-
 const GENERATION_ATTEMPTS = 100;
 
 function secureRandomInt(max: number): number {
@@ -14,7 +13,7 @@ function secureRandomInt(max: number): number {
   const cryptoProvider = globalThis.crypto;
 
   if (!cryptoProvider?.getRandomValues) {
-    throw new Error("Secure random number generation is unavailable.");
+    throw new Error("Secure random generation is unavailable.");
   }
 
   const range = 0x100000000;
@@ -40,13 +39,10 @@ function randomSeparator(): string {
 }
 
 function randomAlphanumeric(length: number): string {
-  let result = "";
-
-  for (let i = 0; i < length; i++) {
-    result += randomCharacter();
-  }
-
-  return result;
+  return Array.from(
+    { length },
+    () => randomCharacter()
+  ).join("");
 }
 
 function generateBinary(): string {
