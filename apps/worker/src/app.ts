@@ -4,7 +4,7 @@ import cors from "@fastify/cors";
 import { env } from "./config/env.js";
 import routes from "./routes/index.js";
 
-export async function buildApp() {
+export async function createApp() {
   const app = Fastify({
     logger: {
       level: env.LOG_LEVEL,
