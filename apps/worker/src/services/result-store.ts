@@ -17,8 +17,6 @@ export interface ResultStatistics {
   taken: number;
 }
 
-const MAX_RESULTS_PER_SESSION = 5000;
-
 const results = new Map<string, ConfirmedResult[]>();
 
 export function addConfirmedResult(
@@ -55,11 +53,6 @@ export function addConfirmedResult(
   };
 
   sessionResults.push(confirmedResult);
-
-  if (sessionResults.length > MAX_RESULTS_PER_SESSION) {
-    sessionResults.shift();
-  }
-
   results.set(result.sessionId, sessionResults);
 
   return confirmedResult;
