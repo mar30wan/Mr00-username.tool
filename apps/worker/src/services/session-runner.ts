@@ -18,6 +18,7 @@ export interface SessionRunnerOptions {
 }
 
 const DEFAULT_INTERVAL_MS = 1500;
+const MIN_INTERVAL_MS = 1000;
 const MAX_INTERVAL_MS = 60_000;
 
 function wait(
@@ -30,15 +31,15 @@ function wait(
       return;
     }
 
-    const timeout = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, milliseconds);
-
     const onAbort = () => {
       clearTimeout(timeout);
       reject(new Error("SESSION_STOPPED"));
     };
+
+    const timeout = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, milliseconds);
 
     signal.addEventListener("abort", onAbort, { once: true });
   });
@@ -50,7 +51,7 @@ export async function runSession(
   const intervalMs = Math.min(
     Math.max(
       options.intervalMs ?? DEFAULT_INTERVAL_MS,
-      1000
+      MIN_INTERVAL_MS
     ),
     MAX_INTERVAL_MS
   );
@@ -59,12 +60,23 @@ export async function runSession(
     try {
       const candidate = options.generate();
 
+      if (
+        typeof candidate.username !== "string" ||
+        !candidate.username.trim()
+      ) {
+        throw new Error("INVALID_GENERATED_USERNAME");
+      }
+
       const result = await options.checker.check(
         candidate.username
       );
 
       if (options.signal.aborted) {
         break;
+      }
+
+      if (result.username !== candidate.username) {
+        throw new Error("CHECKER_USERNAME_MISMATCH");
       }
 
       options.onChecked?.(result);
